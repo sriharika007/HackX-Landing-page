@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HACKSTREET 2K26 — BUILD THE FUTURE</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020510;
+    --bg2: #050d1a;
+    --electric: #00f5ff;
+    --neon-purple: #bf00ff;
+    --acid: #d4ff00;
+    --orange: #ff6b00;
+    --white: #f0f4ff;
+    --glass: rgba(0,245,255,0.04);
+    --glass-border: rgba(0,245,255,0.12);
+    --card-bg: rgba(5,13,26,0.85);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--white);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--electric);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    box-shadow: 0 0 10px var(--electric), 0 0 20px rgba(0,245,255,0.4);
+    will-change: transform;
+    transform: translate(-100px, -100px);
+  }
+  .cursor-trail {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--electric);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    opacity: 0.6;
+    will-change: transform;
+    transform: translate(-100px, -100px);
+  }
+
+  /* GLOBE */
+  #globe-canvas {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 520px; height: 520px;
+    z-index: 0;
+    opacity: 0.18;
+    pointer-events: none;
+    filter: blur(0.5px);
+  }
+
+  /* 3D FLOATING RINGS in hero */
+  .ring-wrap {
+    position: absolute; inset: 0; z-index: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  .ring3d {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid;
+    animation: ringFloat3d linear infinite;
+  }
+  .ring3d-1 {
+    width: 320px; height: 320px;
+    border-color: rgba(0,245,255,0.15);
+    top: 10%; left: 5%;
+    animation-duration: 18s;
+    transform-style: preserve-3d;
+    animation-name: ring3dSpin1;
+  }
+  .ring3d-2 {
+    width: 200px; height: 200px;
+    border-color: rgba(191,0,255,0.18);
+    bottom: 15%; right: 8%;
+    animation-duration: 14s;
+    animation-name: ring3dSpin2;
+  }
+  .ring3d-3 {
+    width: 140px; height: 140px;
+    border-color: rgba(212,255,0,0.12);
+    top: 55%; left: 20%;
+    animation-duration: 22s;
+    animation-name: ring3dSpin3;
+  }
+  .ring3d-4 {
+    width: 260px; height: 260px;
+    border-color: rgba(0,245,255,0.08);
+    top: 20%; right: 15%;
+    animation-duration: 26s;
+    animation-name: ring3dSpin4;
+  }
+  @keyframes ring3dSpin1 {
+    0%   { transform: rotateX(70deg) rotateZ(0deg) translateY(0px); }
+    50%  { transform: rotateX(70deg) rotateZ(180deg) translateY(-20px); }
+    100% { transform: rotateX(70deg) rotateZ(360deg) translateY(0px); }
+  }
+  @keyframes ring3dSpin2 {
+    0%   { transform: rotateX(60deg) rotateY(0deg) rotateZ(20deg); }
+    100% { transform: rotateX(60deg) rotateY(360deg) rotateZ(20deg); }
+  }
+  @keyframes ring3dSpin3 {
+    0%   { transform: rotateX(80deg) rotateZ(0deg); }
+    100% { transform: rotateX(80deg) rotateZ(-360deg); }
+  }
+  @keyframes ring3dSpin4 {
+    0%   { transform: rotateX(50deg) rotateY(30deg) rotateZ(0deg) translateY(0px); }
+    50%  { transform: rotateX(50deg) rotateY(30deg) rotateZ(180deg) translateY(15px); }
+    100% { transform: rotateX(50deg) rotateY(30deg) rotateZ(360deg) translateY(0px); }
+  }
+
+  /* 3D TILT CARDS */
+  .prize-card {
+    transform-style: preserve-3d;
+    transition: box-shadow 0.3s;
+  }
+  .prize-card .card-shine {
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: inherit;
+  }
+  .prize-card:hover .card-shine { opacity: 1; }
+
+  /* TIMELINE CANVAS BG */
+  #timeline { position: relative; }
+  #helix-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    opacity: 0.25;
+  }
+  #timeline .timeline-header,
+  #timeline .timeline-container { position: relative; z-index: 1; }
+
+  /* SPONSORS CANVAS BG */
+  #sponsors { position: relative; }
+  #shards-canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    opacity: 0.3;
+  }
+  #sponsors .sponsors-header,
+  #sponsors .sponsors-tiers { position: relative; z-index: 1; }
+
+  /* 3D FLOATING PYRAMID near stats */
+  .pyramid-wrap {
+    position: absolute;
+    right: 8%; top: 50%; transform: translateY(-50%);
+    width: 120px; height: 120px;
+    perspective: 400px;
+    pointer-events: none; z-index: 2;
+  }
+  .pyramid {
+    width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    animation: pyramidSpin 10s linear infinite;
+  }
+  @keyframes pyramidSpin {
+    from { transform: rotateY(0deg) rotateX(15deg); }
+    to   { transform: rotateY(360deg) rotateX(15deg); }
+  }
+  .pyramid-face {
+    position: absolute;
+    width: 0; height: 0;
+    transform-origin: 50% 100%;
+  }
+  /* Wireframe pyramid via SVG */
+  .pyramid-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--electric); }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    padding: 20px 60px;
+    display: flex; align-items: center; justify-content: space-between;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,245,255,0.06);
+    background: rgba(2,5,16,0.7);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px; font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--electric);
+    text-shadow: 0 0 20px var(--electric);
+  }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: rgba(240,244,255,0.6);
+    text-decoration: none;
+    font-size: 13px; letter-spacing: 1px;
+    font-family: 'JetBrains Mono', monospace;
+    transition: color 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .nav-links a:hover { color: var(--electric); }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--electric);
+    color: var(--electric);
+    padding: 10px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    cursor: none;
+    transition: all 0.45s cubic-bezier(0.16,1,0.3,1);
+    letter-spacing: 1px;
+  }
+  .nav-cta:hover { background: var(--electric); color: var(--bg); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 120px 60px 80px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+  }
+
+  /* 3D Grid */
+  .grid-3d {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 60%;
+    perspective: 600px;
+    overflow: hidden;
+  }
+  .grid-plane {
+    width: 200%; height: 100%;
+    margin-left: -50%;
+    background-image:
+      linear-gradient(rgba(0,245,255,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.08) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: rotateX(60deg) translateY(40%);
+    animation: gridMove 8s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 60px; }
+  }
+
+  /* Floating orbs — slower, silkier */
+  .orb {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px);
+    will-change: transform;
+    animation: orbFloat 16s cubic-bezier(0.37,0,0.63,1) infinite;
+  }
+  .orb1 { width: 400px; height: 400px; background: rgba(0,245,255,0.08); top: -100px; right: -100px; animation-delay: 0s; }
+  .orb2 { width: 300px; height: 300px; background: rgba(191,0,255,0.08); bottom: 100px; left: -80px; animation-delay: -5s; }
+  .orb3 { width: 200px; height: 200px; background: rgba(212,255,0,0.05); top: 40%; right: 30%; animation-delay: -10s; }
+  @keyframes orbFloat {
+    0%,100% { transform: translateY(0) scale(1); }
+    33%      { transform: translateY(-28px) scale(1.05); }
+    66%      { transform: translateY(-12px) scale(1.02); }
+  }
+
+  /* Grid — smoother scroll */
+  @keyframes gridMove {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 60px; }
+  }
+  .grid-plane { animation: gridMove 5s linear infinite; }
+
+  /* Noise overlay */
+  .noise {
+    position: absolute; inset: 0; z-index: 1;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 2; text-align: center; max-width: 1000px; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    padding: 8px 20px; border-radius: 100px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; letter-spacing: 2px;
+    color: var(--electric);
+    margin-bottom: 40px;
+    backdrop-filter: blur(10px);
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--electric);
+    animation: blink 2s cubic-bezier(0.45,0,0.55,1) infinite;
+  }
+  @keyframes blink {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.1; transform:scale(0.5); }
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7.5vw, 110px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+  .title-line1 { display: block; color: var(--white); }
+  .title-line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--electric), var(--neon-purple), var(--acid));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-size: 200%;
+    animation: gradShift 7s cubic-bezier(0.37,0,0.63,1) infinite;
+  }
+  @keyframes gradShift {
+    0%,100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: rgba(240,244,255,0.3); letter-spacing: 2px;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--electric), transparent);
+    animation: scrollPulse 2.4s cubic-bezier(0.45,0,0.55,1) infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity:1; transform:scaleY(1) translateY(0); }
+    50%      { opacity:0.2; transform:scaleY(0.4) translateY(8px); }
+  }
+
+  .hero-sub {
+    font-size: 18px; color: rgba(240,244,255,0.55);
+    max-width: 560px; margin: 24px auto 48px;
+    line-height: 1.7;
+  }
+
+  .hero-stats {
+    display: flex; gap: 60px; justify-content: center;
+    margin-bottom: 56px;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 40px; font-weight: 800;
+    color: var(--electric);
+    text-shadow: 0 0 30px rgba(0,245,255,0.5);
+  }
+  .stat-label { font-size: 12px; letter-spacing: 2px; color: rgba(240,244,255,0.4); margin-top: 4px; }
+
+  .hero-btns {
+    display: flex; gap: 16px; justify-content: center;
+  }
+  .btn-primary {
+    padding: 16px 44px;
+    background: linear-gradient(135deg, var(--electric), var(--neon-purple));
+    border: none;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: var(--bg); cursor: none;
+    position: relative; overflow: hidden;
+    transition: transform 0.5s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(0,245,255,0.3); }
+  .btn-secondary {
+    padding: 16px 44px;
+    background: transparent;
+    border: 1px solid rgba(240,244,255,0.2);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 15px;
+    color: var(--white); cursor: none;
+    transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), color 0.4s cubic-bezier(0.16,1,0.3,1);
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-secondary:hover { border-color: var(--electric); color: var(--electric); }
+
+  .scroll-indicator {
+    position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: rgba(240,244,255,0.3); letter-spacing: 2px;
+    animation: fadeIn 2s 1.5s ease both;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--electric), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse { 0%,100%{opacity:1;transform:scaleY(1);}50%{opacity:0.3;transform:scaleY(0.5);} }
+
+  /* SECTION BASE */
+  section { padding: 120px 60px; position: relative; }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 4px;
+    color: var(--electric);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-tag::before {
+    content: ''; display: block; width: 30px; height: 1px;
+    background: var(--electric);
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 800; line-height: 1.05;
+    margin-bottom: 20px;
+  }
+  .section-title span {
+    background: linear-gradient(90deg, var(--electric), var(--neon-purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ABOUT / OVERVIEW */
+  #overview {
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+  .overview-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px;
+    align-items: center; max-width: 1200px; margin: 0 auto;
+  }
+  .overview-text p {
+    color: rgba(240,244,255,0.6); line-height: 1.8; font-size: 16px; margin-bottom: 20px;
+  }
+  .overview-features {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px;
+  }
+  .feat-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 16px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+  }
+  .feat-icon { font-size: 18px; }
+
+  /* 3D Cube */
+  .cube-container {
+    display: flex; justify-content: center; align-items: center;
+    height: 400px;
+    perspective: 800px;
+  }
+  .cube {
+    width: 180px; height: 180px;
+    transform-style: preserve-3d;
+    animation: rotateCube 12s linear infinite;
+  }
+  @keyframes rotateCube {
+    0% { transform: rotateX(15deg) rotateY(0deg); }
+    100% { transform: rotateX(15deg) rotateY(360deg); }
+  }
+  .face {
+    position: absolute; width: 180px; height: 180px;
+    border: 1px solid rgba(0,245,255,0.3);
+    background: rgba(0,245,255,0.03);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 14px; letter-spacing: 2px;
+    color: var(--electric); opacity: 0.8;
+    backdrop-filter: blur(4px);
+  }
+  .face.front  { transform: translateZ(90px); }
+  .face.back   { transform: rotateY(180deg) translateZ(90px); }
+  .face.left   { transform: rotateY(-90deg) translateZ(90px); }
+  .face.right  { transform: rotateY(90deg) translateZ(90px); }
+  .face.top    { transform: rotateX(90deg) translateZ(90px); }
+  .face.bottom { transform: rotateX(-90deg) translateZ(90px); }
+
+  /* TIMELINE */
+  #timeline { background: var(--bg2); }
+  .timeline-header { text-align: center; margin-bottom: 80px; }
+  .timeline-container { max-width: 900px; margin: 0 auto; position: relative; }
+  .timeline-line {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--electric), var(--neon-purple), transparent);
+    transform: translateX(-50%);
+  }
+  .timeline-item {
+    display: grid; grid-template-columns: 1fr 60px 1fr;
+    gap: 0; margin-bottom: 60px; align-items: center;
+  }
+  .timeline-item:nth-child(odd) .t-content { grid-column: 1; text-align: right; padding-right: 40px; }
+  .timeline-item:nth-child(odd) .t-empty { grid-column: 3; }
+  .timeline-item:nth-child(even) .t-content { grid-column: 3; text-align: left; padding-left: 40px; }
+  .timeline-item:nth-child(even) .t-empty { grid-column: 1; }
+  .t-dot {
+    grid-column: 2;
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--electric);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    position: relative; z-index: 1;
+    box-shadow: 0 0 20px rgba(0,245,255,0.3);
+    margin: 0 auto;
+    transition: all 0.45s cubic-bezier(0.16,1,0.3,1);
+    cursor: default;
+  }
+  .t-dot:hover { background: var(--electric); transform: scale(1.15); }
+  .t-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 24px; backdrop-filter: blur(12px);
+    transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .t-card:hover { border-color: var(--electric); transform: translateY(-4px); }
+  .t-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--electric); margin-bottom: 8px;
+  }
+  .t-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; margin-bottom: 6px; }
+  .t-desc { font-size: 13px; color: rgba(240,244,255,0.5); line-height: 1.6; }
+
+  /* PRIZES */
+  #prizes { background: var(--bg); }
+  .prizes-header { text-align: center; margin-bottom: 80px; }
+  .prizes-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+
+  .prize-card {
+    position: relative; overflow: hidden;
+    background: var(--card-bg);
+    border: 1px solid rgba(240,244,255,0.08);
+    padding: 48px 32px;
+    text-align: center;
+    transition: transform 0.55s cubic-bezier(0.16,1,0.3,1), border-color 0.4s cubic-bezier(0.16,1,0.3,1);
+    backdrop-filter: blur(20px);
+  }
+  .prize-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(0,245,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .prize-card:hover { transform: translateY(-8px); border-color: var(--electric); }
+  .prize-card.gold { border-color: rgba(255,200,0,0.3); }
+  .prize-card.gold::before { background: radial-gradient(circle at 50% 0%, rgba(255,200,0,0.08) 0%, transparent 70%); }
+  .prize-card.gold:hover { border-color: rgba(255,200,0,0.8); }
+
+  .prize-place {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px;
+    margin-bottom: 16px;
+  }
+  .prize-place.p1 { color: #ffd700; }
+  .prize-place.p2 { color: #c0c0c0; }
+  .prize-place.p3 { color: #cd7f32; }
+
+  .prize-trophy { font-size: 56px; margin-bottom: 20px; display: block; }
+
+  .prize-amount {
+    font-family: 'Syne', sans-serif;
+    font-size: 52px; font-weight: 800;
+    line-height: 1;
+  }
+  .prize-amount.p1 { color: #ffd700; text-shadow: 0 0 40px rgba(255,215,0,0.4); }
+  .prize-amount.p2 { color: #c0c0c0; text-shadow: 0 0 40px rgba(192,192,192,0.3); }
+  .prize-amount.p3 { color: #cd7f32; text-shadow: 0 0 40px rgba(205,127,50,0.3); }
+
+  .prize-label { font-size: 13px; color: rgba(240,244,255,0.4); margin-top: 8px; letter-spacing: 1px; }
+
+  .prize-perks { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .prize-perks li {
+    font-size: 13px; color: rgba(240,244,255,0.6);
+    list-style: none; display: flex; align-items: center; gap: 8px; justify-content: center;
+  }
+  .prize-perks li::before { content: '→'; color: var(--electric); }
+
+  .special-prizes {
+    display: flex; gap: 20px; justify-content: center;
+    margin-top: 40px; flex-wrap: wrap;
+  }
+  .special-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 24px 32px; text-align: center; min-width: 200px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .special-card:hover { border-color: var(--neon-purple); }
+  .special-icon { font-size: 28px; margin-bottom: 12px; }
+  .special-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .special-val { font-family: 'JetBrains Mono', monospace; color: var(--neon-purple); font-size: 16px; }
+
+  /* SPONSORS */
+  #sponsors { background: var(--bg2); }
+  .sponsors-header { text-align: center; margin-bottom: 80px; }
+  .sponsors-tiers { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+  .tier-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .tier-label.platinum { color: #e0e0e0; }
+  .tier-label.gold-t { color: #ffd700; }
+  .tier-label.silver { color: #c0c0c0; }
+  .tier-label::after { content: ''; flex: 1; height: 1px; background: currentColor; opacity: 0.2; }
+  .sponsors-row { display: flex; gap: 20px; flex-wrap: wrap; }
+  .sponsor-card {
+    flex: 1; min-width: 160px; max-width: 240px;
+    padding: 32px 24px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+    transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), transform 0.5s cubic-bezier(0.16,1,0.3,1);
+    backdrop-filter: blur(10px);
+  }
+  .sponsor-card:hover { transform: translateY(-4px); border-color: rgba(0,245,255,0.4); }
+  .sponsor-logo-box {
+    width: 60px; height: 60px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    background: rgba(0,245,255,0.06);
+  }
+  .sponsor-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  .sponsor-tag { font-size: 11px; color: rgba(240,244,255,0.3); letter-spacing: 1px; }
+  .sponsor-tier-badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    letter-spacing: 2px; padding: 4px 10px;
+    border: 1px solid currentColor; border-radius: 100px;
+  }
+
+  /* FAQ */
+  #faq { background: var(--bg); }
+  .faq-inner { max-width: 800px; margin: 0 auto; }
+  .faq-header { text-align: center; margin-bottom: 64px; }
+  .faq-item {
+    border-bottom: 1px solid rgba(240,244,255,0.07);
+    overflow: hidden;
+  }
+  .faq-q {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 24px 0; cursor: none;
+    font-family: 'Syne', sans-serif; font-weight: 600; font-size: 17px;
+    transition: color 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .faq-q:hover { color: var(--electric); }
+  .faq-icon {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid rgba(240,244,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    transition: all 0.45s cubic-bezier(0.16,1,0.3,1); font-family: monospace;
+  }
+  .faq-item.open .faq-icon { border-color: var(--electric); color: var(--electric); transform: rotate(45deg); }
+  .faq-a {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.55s cubic-bezier(0.16,1,0.3,1), padding 0.4s cubic-bezier(0.16,1,0.3,1);
+    color: rgba(240,244,255,0.55); line-height: 1.8; font-size: 15px;
+  }
+  .faq-item.open .faq-a { max-height: 200px; padding-bottom: 24px; }
+
+  /* REGISTER */
+  #register {
+    background: var(--bg2);
+    position: relative; overflow: hidden;
+  }
+  #register::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(191,0,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .register-inner { max-width: 680px; margin: 0 auto; position: relative; z-index: 1; }
+  .register-header { text-align: center; margin-bottom: 64px; }
+
+  /* Multi-step form */
+  .step-indicators {
+    display: flex; justify-content: center; gap: 0; margin-bottom: 48px;
+  }
+  .step-dot {
+    display: flex; align-items: center;
+  }
+  .step-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(240,244,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    color: rgba(240,244,255,0.3);
+    transition: all 0.5s cubic-bezier(0.16,1,0.3,1);
+    position: relative; z-index: 1;
+  }
+  .step-circle.active { border-color: var(--electric); color: var(--electric); background: rgba(0,245,255,0.08); box-shadow: 0 0 20px rgba(0,245,255,0.2); }
+  .step-circle.done { background: var(--electric); color: var(--bg); border-color: var(--electric); }
+  .step-line {
+    width: 80px; height: 1px;
+    background: rgba(240,244,255,0.1);
+    transition: background 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .step-line.done { background: var(--electric); }
+  .step-label {
+    font-size: 11px; letter-spacing: 1px;
+    color: rgba(240,244,255,0.3);
+    text-align: center; margin-top: 8px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .step-dot-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  .form-panel { display: none; animation: fadeInUp 0.4s ease; }
+  .form-panel.active { display: block; }
+
+  .form-row { margin-bottom: 20px; }
+  .form-label {
+    display: block; font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px; color: var(--electric);
+    margin-bottom: 10px;
+  }
+  .form-input {
+    width: 100%; padding: 14px 18px;
+    background: rgba(0,245,255,0.03);
+    border: 1px solid rgba(240,244,255,0.1);
+    color: var(--white); font-family: 'Outfit', sans-serif; font-size: 15px;
+    outline: none; transition: border-color 0.4s cubic-bezier(0.16,1,0.3,1), box-shadow 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .form-input:focus { border-color: var(--electric); box-shadow: 0 0 0 3px rgba(0,245,255,0.08); }
+  .form-input::placeholder { color: rgba(240,244,255,0.2); }
+  .form-select { background: rgba(0,245,255,0.03); color: var(--white); }
+  .form-select option { background: #0a0f1e; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .form-btns { display: flex; gap: 12px; margin-top: 32px; justify-content: flex-end; }
+  .btn-next, .btn-prev, .btn-submit {
+    padding: 14px 36px;
+    font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px;
+    cursor: none; border: none; transition: all 0.45s cubic-bezier(0.16,1,0.3,1);
+    letter-spacing: 1px;
+  }
+  .btn-next, .btn-submit { background: linear-gradient(135deg, var(--electric), var(--neon-purple)); color: var(--bg); }
+  .btn-next:hover, .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,245,255,0.25); }
+  .btn-prev { background: transparent; border: 1px solid rgba(240,244,255,0.2); color: var(--white); }
+  .btn-prev:hover { border-color: var(--electric); }
+
+  /* Confirmation */
+  .confirm-panel { text-align: center; padding: 60px 0; display: none; }
+  .confirm-panel.active { display: block; }
+  .confirm-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(0,245,255,0.1); border: 2px solid var(--electric);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 24px;
+    animation: confirmPop 0.6s ease;
+  }
+  @keyframes confirmPop { 0%{transform:scale(0);}70%{transform:scale(1.2);}100%{transform:scale(1);} }
+  .confirm-title { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 800; margin-bottom: 12px; color: var(--electric); }
+  .confirm-sub { color: rgba(240,244,255,0.5); font-size: 16px; line-height: 1.7; }
+
+  /* FOOTER */
+  footer {
+    background: var(--bg);
+    border-top: 1px solid rgba(240,244,255,0.05);
+    padding: 60px;
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; color: var(--electric); }
+  .footer-copy { font-size: 13px; color: rgba(240,244,255,0.3); }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { font-size: 13px; color: rgba(240,244,255,0.4); text-decoration: none; transition: color 0.4s cubic-bezier(0.16,1,0.3,1); }
+  .footer-links a:hover { color: var(--electric); }
+
+  /* ANIMATIONS — smooth cubic-bezier curves throughout */
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-28px); filter: blur(4px); }
+    to   { opacity: 1; transform: translateY(0);     filter: blur(0); }
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(36px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; filter: blur(6px); }
+    to   { opacity: 1; filter: blur(0); }
+  }
+  @keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-40px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateX(0);     filter: blur(0); }
+  }
+  @keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(40px); filter: blur(3px); }
+    to   { opacity: 1; transform: translateX(0);    filter: blur(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.88); filter: blur(4px); }
+    to   { opacity: 1; transform: scale(1);    filter: blur(0); }
+  }
+
+  /* Hero load animations — spring-like entry */
+  .hero-badge  { animation: fadeInDown 1.1s cubic-bezier(0.22,1,0.36,1) both; }
+  .hero-title  { animation: fadeInUp  1.2s 0.12s cubic-bezier(0.22,1,0.36,1) both; }
+  .hero-sub    { animation: fadeInUp  1.2s 0.26s cubic-bezier(0.22,1,0.36,1) both; }
+  .hero-stats  { animation: fadeInUp  1.2s 0.4s  cubic-bezier(0.22,1,0.36,1) both; }
+  .hero-btns   { animation: fadeInUp  1.2s 0.54s cubic-bezier(0.22,1,0.36,1) both; }
+  .scroll-indicator { animation: fadeIn 1.5s 1.1s cubic-bezier(0.22,1,0.36,1) both; }
+
+  /* REVEAL ON SCROLL — ultra smooth spring-like curves */
+  .reveal {
+    opacity: 0;
+    transform: translateY(44px);
+    filter: blur(6px);
+    will-change: opacity, transform, filter;
+    transition:
+      opacity  1s cubic-bezier(0.22,1,0.36,1),
+      transform 1s cubic-bezier(0.22,1,0.36,1),
+      filter   0.9s cubic-bezier(0.22,1,0.36,1);
+  }
+  .reveal.from-left  { transform: translateX(-44px); }
+  .reveal.from-right { transform: translateX(44px); }
+  .reveal.from-scale { transform: scale(0.88); filter: blur(8px); }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0) translateX(0) scale(1);
+    filter: blur(0);
+  }
+
+  /* Stagger children inside a revealed parent */
+  .stagger-children > * {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(4px);
+    will-change: opacity, transform, filter;
+    transition:
+      opacity  0.85s cubic-bezier(0.22,1,0.36,1),
+      transform 0.85s cubic-bezier(0.22,1,0.36,1),
+      filter   0.75s cubic-bezier(0.22,1,0.36,1);
+  }
+  .stagger-children.visible > *:nth-child(1) { transition-delay: 0.04s; }
+  .stagger-children.visible > *:nth-child(2) { transition-delay: 0.11s; }
+  .stagger-children.visible > *:nth-child(3) { transition-delay: 0.18s; }
+  .stagger-children.visible > *:nth-child(4) { transition-delay: 0.25s; }
+  .stagger-children.visible > *:nth-child(5) { transition-delay: 0.32s; }
+  .stagger-children.visible > *:nth-child(6) { transition-delay: 0.39s; }
+  .stagger-children.visible > * {
+    opacity: 1; transform: translateY(0); filter: blur(0);
+  }
+
+  /* GLITCH — organic timing */
+  .glitch { position: relative; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; top: 0; left: 0;
+    font-family: inherit; font-size: inherit; font-weight: inherit;
+    background: inherit; -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .glitch::before { animation: glitch1 6s cubic-bezier(0.25,0.46,0.45,0.94) infinite; clip-path: polygon(0 0,100% 0,100% 35%,0 35%); }
+  .glitch::after  { animation: glitch2 6s cubic-bezier(0.25,0.46,0.45,0.94) infinite; clip-path: polygon(0 65%,100% 65%,100% 100%,0 100%); }
+  @keyframes glitch1 {
+    0%,82%,100% { transform:none; opacity:0; }
+    84% { transform:translateX(-5px) skewX(-2deg); opacity:0.7; }
+    86% { transform:translateX(3px); opacity:0.4; }
+    88% { transform:none; opacity:0; }
+  }
+  @keyframes glitch2 {
+    0%,87%,100% { transform:none; opacity:0; }
+    89% { transform:translateX(5px) skewX(2deg); opacity:0.6; }
+    91% { transform:translateX(-2px); opacity:0.3; }
+    93% { transform:none; opacity:0; }
+  }
+
+  /* PARTICLES — gentle drift */
+  #particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .particle {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--electric); border-radius: 50%;
+    animation: particleFly linear infinite;
+  }
+  @keyframes particleFly {
+    0%   { transform: translateY(100vh) translateX(0);      opacity: 0; }
+    8%   { opacity: 0.8; }
+    50%  { transform: translateY(40vh)  translateX(12px); }
+    92%  { opacity: 0.5; }
+    100% { transform: translateY(-10vh) translateX(-8px);   opacity: 0; }
+  }
+
+  /* COUNTDOWN TIMER */
+  .countdown-wrap {
+    display: flex; gap: 24px; justify-content: center;
+    margin-bottom: 48px;
+  }
+  .cd-block {
+    display: flex; flex-direction: column; align-items: center;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    padding: 16px 22px; min-width: 72px;
+    position: relative; overflow: hidden;
+  }
+  .cd-block::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,245,255,0.04) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .cd-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px; font-weight: 800;
+    color: var(--electric);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    line-height: 1;
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+  }
+  .cd-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 2px;
+    color: rgba(240,244,255,0.35); margin-top: 6px;
+  }
+  .cd-sep {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px; font-weight: 800;
+    color: rgba(0,245,255,0.3);
+    display: flex; align-items: center;
+    animation: blink 1.2s ease infinite;
+  }
+
+  /* TRACKS */
+  #tracks { background: var(--bg2); }
+  .tracks-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px; max-width: 1200px; margin: 0 auto;
+  }
+  .track-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 36px 28px;
+    backdrop-filter: blur(12px);
+    position: relative; overflow: hidden;
+    transition: transform 0.6s cubic-bezier(0.22,1,0.36,1), border-color 0.4s ease;
+    will-change: transform;
+  }
+  .track-card::before {
+    content: ''; position: absolute;
+    inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 30% 0%, rgba(0,245,255,0.06) 0%, transparent 60%);
+    opacity: 0; transition: opacity 0.4s ease;
+  }
+  .track-card:hover { transform: translateY(-6px); border-color: var(--electric); }
+  .track-card:hover::before { opacity: 1; }
+  .track-icon { font-size: 36px; margin-bottom: 16px; display: block; }
+  .track-name {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 20px; margin-bottom: 8px;
+    color: var(--white);
+  }
+  .track-desc { font-size: 13px; color: rgba(240,244,255,0.55); line-height: 1.7; }
+  .track-tag {
+    display: inline-block; margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 2px;
+    color: var(--electric);
+    border: 1px solid rgba(0,245,255,0.25);
+    padding: 4px 10px; border-radius: 100px;
+  }
+
+  /* JUDGING CRITERIA */
+  #judging { background: var(--bg); }
+  .judging-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 60px; max-width: 1100px; margin: 0 auto;
+    align-items: center;
+  }
+  .criteria-list { display: flex; flex-direction: column; gap: 20px; }
+  .criteria-item { }
+  .criteria-top {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 8px;
+  }
+  .criteria-name {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 15px;
+  }
+  .criteria-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--electric);
+  }
+  .criteria-bar-wrap {
+    height: 4px; background: rgba(240,244,255,0.07);
+    border-radius: 100px; overflow: hidden;
+  }
+  .criteria-bar {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--electric), var(--neon-purple));
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 1.2s cubic-bezier(0.22,1,0.36,1);
+    will-change: transform;
+  }
+  .criteria-item.visible .criteria-bar { transform: scaleX(1); }
+
+  .judging-visual {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .judge-info-card {
+    background: var(--glass); border: 1px solid var(--glass-border);
+    padding: 28px 32px; backdrop-filter: blur(12px);
+  }
+  .judge-info-card h3 {
+    font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800;
+    margin-bottom: 6px; color: var(--electric);
+  }
+  .judge-info-card p { font-size: 13px; color: rgba(240,244,255,0.5); line-height: 1.6; }
+
+  /* ORGANIZERS */
+  #organizers { background: var(--bg2); }
+  .org-grid {
+    display: flex; gap: 32px; justify-content: center;
+    flex-wrap: wrap; max-width: 900px; margin: 0 auto;
+  }
+  .org-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 40px 36px; text-align: center;
+    min-width: 240px; flex: 1; max-width: 320px;
+    backdrop-filter: blur(12px);
+    position: relative; overflow: hidden;
+    transition: transform 0.6s cubic-bezier(0.22,1,0.36,1), border-color 0.4s ease;
+  }
+  .org-card:hover { transform: translateY(-6px); border-color: var(--neon-purple); }
+  .org-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 2px solid var(--neon-purple);
+    background: radial-gradient(circle, rgba(191,0,255,0.15), rgba(0,245,255,0.08));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; margin: 0 auto 20px;
+    box-shadow: 0 0 30px rgba(191,0,255,0.25);
+  }
+  .org-name {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 20px; margin-bottom: 6px;
+  }
+  .org-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 2px;
+    color: var(--neon-purple); margin-bottom: 14px;
+  }
+  .org-desc { font-size: 13px; color: rgba(240,244,255,0.5); line-height: 1.6; }
+
+  /* PERKS SECTION */
+  #perks { background: var(--bg); }
+  .perks-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px; max-width: 1100px; margin: 0 auto;
+  }
+  .perk-card {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    padding: 28px 24px; text-align: center;
+    backdrop-filter: blur(12px);
+    transition: transform 0.5s cubic-bezier(0.22,1,0.36,1), border-color 0.4s ease;
+  }
+  .perk-card:hover { transform: translateY(-4px); border-color: var(--acid); }
+  .perk-icon { font-size: 32px; margin-bottom: 12px; }
+  .perk-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 15px; margin-bottom: 6px;
+  }
+  .perk-desc { font-size: 12px; color: rgba(240,244,255,0.45); line-height: 1.6; }
+
+  /* WHATSAPP CTA BANNER */
+  .wa-banner {
+    background: linear-gradient(135deg, rgba(0,245,255,0.06), rgba(191,0,255,0.06));
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(12px);
+    padding: 36px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; flex-wrap: wrap;
+    max-width: 900px; margin: 60px auto 0;
+  }
+  .wa-text h3 {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px;
+    margin-bottom: 6px;
+  }
+  .wa-text p { font-size: 14px; color: rgba(240,244,255,0.5); }
+  .wa-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 32px;
+    background: #25D366;
+    color: #000; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 14px;
+    border: none; cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1), box-shadow 0.4s ease;
+    text-decoration: none; letter-spacing: 0.5px;
+  }
+  .wa-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(37,211,102,0.35); }
+
+  /* ── SCROLL PROGRESS BAR ─────────────────────────────────────── */
+  #scroll-progress {
+    position: fixed; top: 0; left: 0; z-index: 2000;
+    height: 2px; width: 0%;
+    background: linear-gradient(90deg, var(--electric), var(--neon-purple), var(--acid));
+    transition: width 0.05s linear;
+    box-shadow: 0 0 10px var(--electric);
+    pointer-events: none;
+  }
+
+  /* ── AURORA BACKGROUND BANDS ─────────────────────────────────── */
+  .aurora {
+    position: absolute; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none;
+  }
+  .aurora-band {
+    position: absolute; left: -20%; width: 140%;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0;
+    animation: auroraDrift linear infinite;
+    will-change: transform, opacity;
+  }
+  .aurora-band:nth-child(1) {
+    height: 280px; top: 10%;
+    background: linear-gradient(90deg, transparent, rgba(0,245,255,0.07), transparent);
+    animation-duration: 18s; animation-delay: 0s;
+  }
+  .aurora-band:nth-child(2) {
+    height: 200px; top: 30%;
+    background: linear-gradient(90deg, transparent, rgba(191,0,255,0.06), transparent);
+    animation-duration: 24s; animation-delay: -8s;
+  }
+  .aurora-band:nth-child(3) {
+    height: 240px; top: 55%;
+    background: linear-gradient(90deg, transparent, rgba(212,255,0,0.04), rgba(0,245,255,0.05), transparent);
+    animation-duration: 20s; animation-delay: -14s;
+  }
+  @keyframes auroraDrift {
+    0%   { transform: translateX(-30%) scaleY(1);   opacity: 0; }
+    15%  { opacity: 1; }
+    50%  { transform: translateX(10%)  scaleY(1.3); opacity: 0.8; }
+    85%  { opacity: 1; }
+    100% { transform: translateX(40%)  scaleY(1);   opacity: 0; }
+  }
+
+  /* ── CURSOR SPARK TRAILS ─────────────────────────────────────── */
+  .cursor-spark {
+    position: fixed; border-radius: 50%;
+    pointer-events: none; z-index: 9990;
+    animation: sparkFade 0.6s ease forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes sparkFade {
+    0%   { opacity: 0.9; transform: scale(1); }
+    100% { opacity: 0;   transform: scale(0.1); }
+  }
+
+  /* ── MAGNETIC BUTTON EFFECT ──────────────────────────────────── */
+  .btn-primary, .btn-secondary, .nav-cta {
+    transition: transform 0.3s cubic-bezier(0.22,1,0.36,1),
+                box-shadow 0.3s cubic-bezier(0.22,1,0.36,1),
+                background 0.45s ease,
+                border-color 0.4s ease,
+                color 0.4s ease;
+  }
+
+  /* ── TYPING CURSOR on hero subtitle ────────────────────────────*/
+  .typing-cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--electric);
+    margin-left: 3px; vertical-align: middle;
+    animation: typingBlink 1s step-end infinite;
+  }
+  @keyframes typingBlink {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0; }
+  }
+
+  /* ── STAT CARD PULSE RING ────────────────────────────────────── */
+  .stat { position: relative; }
+  .stat::after {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,245,255,0);
+    animation: statPulse 3s ease infinite;
+  }
+  .stat:nth-child(1)::after { animation-delay: 0s; }
+  .stat:nth-child(2)::after { animation-delay: 0.75s; }
+  .stat:nth-child(3)::after { animation-delay: 1.5s; }
+  .stat:nth-child(4)::after { animation-delay: 2.25s; }
+  @keyframes statPulse {
+    0%   { border-color: rgba(0,245,255,0);   transform: scale(0.9); }
+    40%  { border-color: rgba(0,245,255,0.3); transform: scale(1.15); }
+    100% { border-color: rgba(0,245,255,0);   transform: scale(1.4); }
+  }
+
+  /* ── TILT CARD GLOW FOLLOW (track & prize cards) ─────────────── */
+  .track-card, .prize-card, .org-card, .perk-card {
+    --mouse-x: 50%; --mouse-y: 50%;
+  }
+  .track-card::after, .prize-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at var(--mouse-x) var(--mouse-y),
+      rgba(0,245,255,0.08) 0%, transparent 55%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none; border-radius: inherit;
+  }
+  .track-card:hover::after, .prize-card:hover::after { opacity: 1; }
+
+  /* ── SECTION ENTRY COUNTER NUMBERS ─────────────────────────────*/
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(80px, 12vw, 160px);
+    font-weight: 800;
+    position: absolute; right: 5%; top: 50%;
+    transform: translateY(-50%);
+    color: rgba(0,245,255,0.03);
+    letter-spacing: -6px;
+    pointer-events: none; z-index: 0;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* ── SCANLINE OVERLAY ────────────────────────────────────────── */
+  .scanlines {
+    position: fixed; inset: 0; z-index: 1;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(0,0,0,0.015) 3px,
+      rgba(0,0,0,0.015) 4px
+    );
+    pointer-events: none;
+    animation: scanlineShift 8s linear infinite;
+  }
+  @keyframes scanlineShift {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 100px; }
+  }
+
+  /* ── FLOATING CODE FRAGMENTS (hero bg) ───────────────────────── */
+  .code-fragment {
+    position: absolute;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(0,245,255,0.12);
+    pointer-events: none;
+    white-space: nowrap;
+    animation: codeDrift linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes codeDrift {
+    0%   { transform: translateY(110vh) translateX(0px); opacity: 0; }
+    5%   { opacity: 1; }
+    95%  { opacity: 0.8; }
+    100% { transform: translateY(-10vh) translateX(20px);  opacity: 0; }
+  }
+
+  /* ── NAV LOGO FLICKER ────────────────────────────────────────── */
+  @keyframes neonFlicker {
+    0%,19%,21%,23%,25%,54%,56%,100% {
+      text-shadow: 0 0 10px var(--electric), 0 0 30px var(--electric), 0 0 60px rgba(0,245,255,0.4);
+    }
+    20%,24%,55% {
+      text-shadow: none;
+    }
+  }
+  .nav-logo { animation: neonFlicker 8s ease infinite; }
+
+  /* ── COUNTDOWN BLOCK FLIP ANIMATION ─────────────────────────── */
+  .cd-num.flip {
+    animation: cdFlip 0.35s cubic-bezier(0.22,1,0.36,1);
+  }
+  @keyframes cdFlip {
+    0%   { transform: rotateX(-90deg) scale(0.8); opacity: 0; }
+    60%  { transform: rotateX(8deg);  opacity: 1; }
+    100% { transform: rotateX(0deg)   scale(1);  opacity: 1; }
+  }
+  .cd-block { perspective: 400px; transform-style: preserve-3d; }
+
+  /* ── HERO TITLE CHAR-BY-CHAR REVEAL ─────────────────────────── */
+  .char-reveal .char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(60px) rotateX(-40deg);
+    transform-origin: bottom center;
+    animation: charEntry 0.7s cubic-bezier(0.22,1,0.36,1) forwards;
+    will-change: transform, opacity;
+  }
+  @keyframes charEntry {
+    to { opacity: 1; transform: translateY(0) rotateX(0deg); }
+  }
+
+  /* ── FEAT PILL HOVER ─────────────────────────────────────────── */
+  .feat-pill {
+    transition: transform 0.4s cubic-bezier(0.22,1,0.36,1),
+                border-color 0.3s ease,
+                background 0.3s ease;
+  }
+  .feat-pill:hover {
+    transform: translateY(-3px) scale(1.04);
+    border-color: rgba(0,245,255,0.4);
+    background: rgba(0,245,255,0.08);
+  }
+
+  /* ── TIMELINE DOT PULSE ──────────────────────────────────────── */
+  .t-dot {
+    position: relative;
+  }
+  .t-dot::before {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0,245,255,0.25);
+    animation: dotPulseRing 2.5s ease infinite;
+  }
+  @keyframes dotPulseRing {
+    0%   { transform: scale(0.85); opacity: 0.8; }
+    100% { transform: scale(1.6);  opacity: 0; }
+  }
+
+  /* ── GRADIENT BORDER ANIMATION on cards ─────────────────────── */
+  @property --angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .prize-card.gold {
+    border: none;
+    background: var(--card-bg);
+    padding: 2px;
+    position: relative;
+  }
+  .prize-card.gold::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--angle), #ffd700, #bf00ff, #00f5ff, #ffd700);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: spinAngle 4s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes spinAngle { to { --angle: 360deg; } }
+
+  /* ── SPONSOR CARD SHIMMER ────────────────────────────────────── */
+  .sponsor-card {
+    overflow: hidden;
+  }
+  .sponsor-card::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.7s ease;
+  }
+  .sponsor-card:hover::after { left: 160%; }
+
+  /* ── BUTTON RIPPLE ───────────────────────────────────────────── */
+  .ripple-wrap { position: relative; overflow: hidden; }
+  .ripple {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transform: scale(0); animation: rippleOut 0.6s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes rippleOut {
+    to { transform: scale(4); opacity: 0; }
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 80px 24px; }
+    .overview-grid { grid-template-columns: 1fr; gap: 40px; }
+    .cube-container { height: 260px; }
+    .prizes-grid { grid-template-columns: 1fr; }
+    .timeline-item { grid-template-columns: 1fr; }
+    .timeline-line { display: none; }
+    .t-content, .t-empty { grid-column: 1 !important; text-align: left !important; padding: 0 !important; }
+    .t-dot { margin: 12px 0; }
+    .footer-inner { flex-direction: column; gap: 20px; text-align: center; }
+    .hero-stats { gap: 30px; }
+    .stat-num { font-size: 30px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .step-line { width: 40px; }
+    .section-num { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCROLL PROGRESS -->
+<div id="scroll-progress"></div>
+
+<!-- SCANLINES -->
+<div class="scanlines"></div>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-trail" id="cursorTrail"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HACKSTREET<span style="color:var(--neon-purple)">.</span></div>
+  <ul class="nav-links">
+    <li><a href="#overview">ABOUT</a></li>
+    <li><a href="#tracks">TRACKS</a></li>
+    <li><a href="#timeline">TIMELINE</a></li>
+    <li><a href="#prizes">PRIZES</a></li>
+    <li><a href="#judging">JUDGING</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <button class="nav-cta" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">REGISTER NOW</button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <!-- Aurora bands -->
+    <div class="aurora">
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+      <div class="aurora-band"></div>
+    </div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="orb orb3"></div>
+    <div class="noise"></div>
+    <div class="ring-wrap">
+      <div class="ring3d ring3d-1"></div>
+      <div class="ring3d ring3d-2"></div>
+      <div class="ring3d ring3d-3"></div>
+      <div class="ring3d ring3d-4"></div>
+    </div>
+    <canvas id="globe-canvas"></canvas>
+    <div id="particles"></div>
+    <div class="grid-3d"><div class="grid-plane"></div></div>
+    <div id="code-fragments"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      REGISTRATIONS OPEN — 2K26 · FREE TO JOIN
+    </div>
+    <h1 class="hero-title">
+      <span class="title-line1 char-reveal" id="hero-line1">BUILD THE</span>
+      <span class="title-line2 glitch" data-text="HACKSTREET">HACKSTREET</span>
+    </h1>
+    <p class="hero-sub">
+      The ultimate Frontend + AI hackathon. 48 hours. Unlimited ambition. Build what hasn't been built — and win big doing it. Judged on design, function &amp; creativity.
+    </p>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" data-target="500">0</div>
+        <div class="stat-label">HACKERS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="48">0</div>
+        <div class="stat-label">HOURS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-prefix="₹" data-target="300000">0</div>
+        <div class="stat-label">PRIZE POOL</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" data-target="30">0</div>
+        <div class="stat-label">MENTORS</div>
+      </div>
+    </div>
+    <!-- COUNTDOWN -->
+    <div class="countdown-wrap" id="countdown">
+      <div class="cd-block"><div class="cd-num" id="cd-d">00</div><div class="cd-label">DAYS</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-h">00</div><div class="cd-label">HOURS</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-m">00</div><div class="cd-label">MINS</div></div>
+      <div class="cd-sep">:</div>
+      <div class="cd-block"><div class="cd-num" id="cd-s">00</div><div class="cd-label">SECS</div></div>
+    </div>
+
+    <div class="hero-btns">
+      <button class="btn-primary ripple-wrap" onclick="document.getElementById('register').scrollIntoView({behavior:'smooth'})">REGISTER NOW →</button>
+      <button class="btn-secondary ripple-wrap" onclick="document.getElementById('overview').scrollIntoView({behavior:'smooth'})">LEARN MORE</button>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    SCROLL
+  </div>
+</section>
+
+<!-- OVERVIEW -->
+<section id="overview" style="position:relative">
+  <div class="section-num">01</div>
+  <div class="overview-grid">
+    <div class="overview-text reveal">
+      <div class="section-tag">ABOUT THE EVENT</div>
+      <h2 class="section-title">What is <span>HACKSTREET</span> 2K26?</h2>
+      <p>HACKSTREET 2K26 is a cutting-edge frontend and AI hackathon where the most creative minds converge to build next-generation digital experiences. Push beyond boundaries of what's possible.</p>
+      <p>Whether you're a seasoned developer or a passionate newcomer — if you dare to build what hasn't been built yet, this is your arena.</p>
+      <div class="overview-features">
+        <div class="feat-pill"><span class="feat-icon">⚡</span> 48-Hour Sprint</div>
+        <div class="feat-pill"><span class="feat-icon">🤖</span> AI Integration</div>
+        <div class="feat-pill"><span class="feat-icon">🎨</span> UI/UX Focus</div>
+        <div class="feat-pill"><span class="feat-icon">🏆</span> ₹3L+ Prizes</div>
+        <div class="feat-pill"><span class="feat-icon">🧑‍🏫</span> Expert Mentors</div>
+        <div class="feat-pill"><span class="feat-icon">🌐</span> Hybrid Mode</div>
+      </div>
+    </div>
+    <div class="cube-container reveal">
+      <div class="cube">
+        <div class="face front">BUILD</div>
+        <div class="face back">CREATE</div>
+        <div class="face left">DESIGN</div>
+        <div class="face right">SHIP</div>
+        <div class="face top">HACK</div>
+        <div class="face bottom">WIN</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACKS -->
+<section id="tracks" style="position:relative">
+  <div class="section-num">02</div>
+  <div class="timeline-header reveal">
+    <div class="section-tag" style="justify-content:center">PROBLEM DOMAINS</div>
+    <h2 class="section-title" style="text-align:center">Hack <span>Your Track</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:520px;margin:0 auto 64px;line-height:1.7;text-align:center">Choose your arena. Build in the domain that ignites your passion and expertise.</p>
+  </div>
+  <div class="tracks-grid">
+    <div class="track-card reveal">
+      <span class="track-icon">🎨</span>
+      <div class="track-name">Frontend Innovation</div>
+      <div class="track-desc">Build jaw-dropping UI experiences with cutting-edge CSS, animations, WebGL, and component-driven architectures. Visual impact is everything.</div>
+      <span class="track-tag">UI · UX · DESIGN SYSTEMS</span>
+    </div>
+    <div class="track-card reveal">
+      <span class="track-icon">🤖</span>
+      <div class="track-name">AI Integration</div>
+      <div class="track-desc">Weave machine intelligence into real products. LLMs, computer vision, recommendation systems — build AI that actually works in the wild.</div>
+      <span class="track-tag">LLM · ML · AGENTS</span>
+    </div>
+    <div class="track-card reveal">
+      <span class="track-icon">⚡</span>
+      <div class="track-name">Full Stack</div>
+      <div class="track-desc">End-to-end solutions. Own the entire product — from a polished frontend to a blazing backend with real data, auth, and APIs that scale.</div>
+      <span class="track-tag">REACT · NODE · CLOUD</span>
+    </div>
+    <div class="track-card reveal">
+      <span class="track-icon">🌐</span>
+      <div class="track-name">Open Innovation</div>
+      <div class="track-desc">No constraints. No defined problem. If your idea doesn't fit a box, build the box. The most daring builds go here — judged purely on wow factor.</div>
+      <span class="track-tag">WILDCARD · OPEN THEME</span>
+    </div>
+  </div>
+</section>
+
+<!-- PERKS -->
+<section id="perks">
+  <div class="timeline-header reveal">
+    <div class="section-tag" style="justify-content:center">WHY HACKSTREET</div>
+    <h2 class="section-title" style="text-align:center">More Than a <span>Hackathon</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:520px;margin:0 auto 64px;line-height:1.7;text-align:center">Everything you need to build, learn, and level up — all in one weekend.</p>
+  </div>
+  <div class="perks-grid stagger-children">
+    <div class="perk-card">
+      <div class="perk-icon">🍕</div>
+      <div class="perk-title">Food & Fuel</div>
+      <div class="perk-desc">Meals, snacks, and caffeine — all covered. You focus on building, we handle the fuel.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">🛏️</div>
+      <div class="perk-title">Accommodation</div>
+      <div class="perk-desc">Rest facilities provided for in-person participants. No 48-hour sleep deprivation required.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">🧑‍🏫</div>
+      <div class="perk-title">Expert Mentors</div>
+      <div class="perk-desc">30+ industry mentors available throughout. Get unstuck, get feedback, and get better — fast.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">🏅</div>
+      <div class="perk-title">Certificates</div>
+      <div class="perk-desc">Every participant receives a digital certificate. Winners get premium certificates of excellence.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">🎁</div>
+      <div class="perk-title">Swag Kits</div>
+      <div class="perk-desc">Exclusive Hackstreet merch for all winners. Limited edition hoodies, stickers, and more.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">💼</div>
+      <div class="perk-title">Career Access</div>
+      <div class="perk-desc">Top teams get pre-placement interview opportunities and LinkedIn features with our sponsor network.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">🌐</div>
+      <div class="perk-title">Hybrid Mode</div>
+      <div class="perk-desc">Participate in-person or fully remote. Same access to mentors, resources, and judging.</div>
+    </div>
+    <div class="perk-card">
+      <div class="perk-icon">💰</div>
+      <div class="perk-title">Zero Cost</div>
+      <div class="perk-desc">100% free to register and participate. Talent shouldn't be gated by fees — ever.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <canvas id="helix-canvas"></canvas>
+  <div class="timeline-header reveal">
+    <div class="section-tag" style="justify-content:center">SCHEDULE</div>
+    <h2 class="section-title">Event <span>Timeline</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:480px;margin:0 auto;line-height:1.7">Every milestone, every moment — your complete guide to the hackathon journey.</p>
+  </div>
+  <div class="timeline-container">
+    <div class="timeline-line"></div>
+
+    <div class="timeline-item reveal">
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">APR 15 — 12:00 PM</div>
+          <div class="t-title">Registrations Open</div>
+          <div class="t-desc">Applications go live. Build your team of 2–4 and submit your profiles.</div>
+        </div>
+      </div>
+      <div class="t-dot">🚀</div>
+      <div class="t-empty"></div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-empty"></div>
+      <div class="t-dot">📋</div>
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 01 — 11:59 PM</div>
+          <div class="t-title">Registrations Close</div>
+          <div class="t-desc">Last chance to register. Submit your team and problem statement preference.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 10 — 10:00 AM</div>
+          <div class="t-title">Opening Ceremony</div>
+          <div class="t-desc">Kickoff with keynote speakers, problem statements revealed, and team networking.</div>
+        </div>
+      </div>
+      <div class="t-dot">🎤</div>
+      <div class="t-empty"></div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-empty"></div>
+      <div class="t-dot">💻</div>
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 10 — 12:00 PM</div>
+          <div class="t-title">Hacking Begins</div>
+          <div class="t-desc">48-hour countdown starts. Code, design, and build your masterpiece.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 11 — 6:00 PM</div>
+          <div class="t-title">Mid-Hack Check-In</div>
+          <div class="t-desc">Progress review with mentors. Pivot if needed. Fuel up and keep pushing.</div>
+        </div>
+      </div>
+      <div class="t-dot">🔍</div>
+      <div class="t-empty"></div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-empty"></div>
+      <div class="t-dot">🏁</div>
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 12 — 12:00 PM</div>
+          <div class="t-title">Submissions Close</div>
+          <div class="t-desc">Final builds submitted. No exceptions. Rest your keyboards.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 12 — 3:00 PM</div>
+          <div class="t-title">Presentations & Judging</div>
+          <div class="t-desc">3-minute demos to a panel of industry experts and technical judges.</div>
+        </div>
+      </div>
+      <div class="t-dot">🎯</div>
+      <div class="t-empty"></div>
+    </div>
+
+    <div class="timeline-item reveal">
+      <div class="t-empty"></div>
+      <div class="t-dot">🏆</div>
+      <div class="t-content">
+        <div class="t-card">
+          <div class="t-time">MAY 12 — 6:00 PM</div>
+          <div class="t-title">Awards Ceremony</div>
+          <div class="t-desc">Winners announced. Prizes distributed. Legendary moments made.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRIZES -->
+<section id="prizes" style="position:relative">
+  <div class="section-num">05</div>
+  <div class="prizes-header reveal">
+    <div class="section-tag" style="justify-content:center">PRIZE POOL</div>
+    <h2 class="section-title">Win <span>Big</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:480px;margin:0 auto;line-height:1.7">Over ₹3,00,000 in prizes. Plus exclusive perks, swag, and career-defining opportunities.</p>
+  </div>
+
+  <div class="prizes-grid reveal">
+    <div class="prize-card reveal">
+      <div class="card-shine"></div>
+      <div class="prize-place p2">🥈 SECOND PLACE</div>
+      <span class="prize-trophy">🥈</span>
+      <div class="prize-amount p2">₹75K</div>
+      <div class="prize-label">CASH PRIZE</div>
+      <ul class="prize-perks">
+        <li>Internship Referrals</li>
+        <li>Exclusive Merch Kit</li>
+        <li>LinkedIn Feature</li>
+      </ul>
+    </div>
+
+    <div class="prize-card gold reveal" style="transform: scale(1.05);">
+      <div class="card-shine"></div>
+      <div class="prize-place p1">🥇 FIRST PLACE</div>
+      <span class="prize-trophy">👑</span>
+      <div class="prize-amount p1">₹1.5L</div>
+      <div class="prize-label">CASH PRIZE</div>
+      <ul class="prize-perks">
+        <li>Pre-placement Interviews</li>
+        <li>Premium Merch Bundle</li>
+        <li>Mentorship Sessions</li>
+        <li>Conference Passes</li>
+      </ul>
+    </div>
+
+    <div class="prize-card reveal">
+      <div class="card-shine"></div>
+      <div class="prize-place p3">🥉 THIRD PLACE</div>
+      <span class="prize-trophy">🥉</span>
+      <div class="prize-amount p3">₹40K</div>
+      <div class="prize-label">CASH PRIZE</div>
+      <ul class="prize-perks">
+        <li>Goodies & Swag</li>
+        <li>Certificate of Excellence</li>
+        <li>Community Recognition</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="special-prizes reveal">
+    <div class="special-card">
+      <div class="special-icon">🤖</div>
+      <div class="special-name">Best AI Integration</div>
+      <div class="special-val">₹20,000</div>
+    </div>
+    <div class="special-card">
+      <div class="special-icon">🎨</div>
+      <div class="special-name">Best UI/UX Design</div>
+      <div class="special-val">₹20,000</div>
+    </div>
+    <div class="special-card">
+      <div class="special-icon">⚡</div>
+      <div class="special-name">Best Solo Hack</div>
+      <div class="special-val">₹15,000</div>
+    </div>
+    <div class="special-card">
+      <div class="special-icon">🌱</div>
+      <div class="special-name">Best Freshman Team</div>
+      <div class="special-val">₹10,000</div>
+    </div>
+  </div>
+</section>
+
+<!-- JUDGING CRITERIA -->
+<section id="judging">
+  <div class="judging-grid">
+    <div class="reveal">
+      <div class="section-tag">EVALUATION</div>
+      <h2 class="section-title">How We <span>Judge</span></h2>
+      <p style="color:rgba(240,244,255,0.55);line-height:1.8;margin-bottom:40px;font-size:16px">Projects are scored across four dimensions by a panel of industry experts. Polish every layer.</p>
+      <div class="criteria-list">
+        <div class="criteria-item reveal" style="--w:0.40">
+          <div class="criteria-top">
+            <span class="criteria-name">🎨 UI/UX Design</span>
+            <span class="criteria-pct">40%</span>
+          </div>
+          <div class="criteria-bar-wrap">
+            <div class="criteria-bar" style="--pct:40%" id="bar1"></div>
+          </div>
+        </div>
+        <div class="criteria-item reveal" style="--w:0.30">
+          <div class="criteria-top">
+            <span class="criteria-name">⚙️ Functionality</span>
+            <span class="criteria-pct">30%</span>
+          </div>
+          <div class="criteria-bar-wrap">
+            <div class="criteria-bar" style="--pct:30%" id="bar2"></div>
+          </div>
+        </div>
+        <div class="criteria-item reveal" style="--w:0.20">
+          <div class="criteria-top">
+            <span class="criteria-name">💡 Creativity</span>
+            <span class="criteria-pct">20%</span>
+          </div>
+          <div class="criteria-bar-wrap">
+            <div class="criteria-bar" style="--pct:20%" id="bar3"></div>
+          </div>
+        </div>
+        <div class="criteria-item reveal" style="--w:0.10">
+          <div class="criteria-top">
+            <span class="criteria-name">✅ Completion</span>
+            <span class="criteria-pct">10%</span>
+          </div>
+          <div class="criteria-bar-wrap">
+            <div class="criteria-bar" style="--pct:10%" id="bar4"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="judging-visual reveal">
+      <div class="judge-info-card">
+        <h3>PRO TIP #1</h3>
+        <p>UI/UX carries the highest weight at 40%. A visually stunning interface with smooth interactions will always outshine a functional-but-rough build. Polish the pixels.</p>
+      </div>
+      <div class="judge-info-card">
+        <h3>PRO TIP #2</h3>
+        <p>Functionality at 30% means your demo must work live, without errors. Judges will interact with your build — dead buttons and broken flows kill scores.</p>
+      </div>
+      <div class="judge-info-card">
+        <h3>PRO TIP #3</h3>
+        <p>Creativity (20%) rewards original thinking. Don't build "yet another to-do app" — find an unexpected angle that makes judges lean forward.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORGANIZERS -->
+<section id="organizers" style="background: var(--bg2)">
+  <div class="timeline-header reveal">
+    <div class="section-tag" style="justify-content:center">THE TEAM</div>
+    <h2 class="section-title" style="text-align:center">Meet the <span>Organizers</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:520px;margin:0 auto 64px;line-height:1.7;text-align:center">The minds behind Hackstreet 2K26. Reach out anytime.</p>
+  </div>
+  <div class="org-grid">
+    <div class="org-card reveal">
+      <div class="org-avatar">AH</div>
+      <div class="org-name">Ayan Hussain</div>
+      <div class="org-role">LEAD ORGANIZER</div>
+      <div class="org-desc">Driving the vision behind Hackstreet 2K26. If you've got questions about the event, Ayan's your first point of contact.</div>
+    </div>
+    <div class="org-card reveal">
+      <div class="org-avatar">AH</div>
+      <div class="org-name">Ali Hasan</div>
+      <div class="org-role">CO-ORGANIZER</div>
+      <div class="org-desc">Managing operations and participant experience. Reach out to Ali for logistics, team queries, and everything in between.</div>
+    </div>
+  </div>
+
+  <!-- WhatsApp CTA -->
+  <div class="wa-banner reveal">
+    <div class="wa-text">
+      <h3>Join the Community</h3>
+      <p>Get updates, find teammates, ask questions — all in the official Hackstreet WhatsApp group.</p>
+    </div>
+    <a class="wa-btn" href="https://chat.whatsapp.com/" target="_blank" rel="noopener">
+      <span>💬</span> JOIN WHATSAPP GROUP
+    </a>
+  </div>
+</section>
+
+<!-- SPONSORS -->
+<section id="sponsors">
+  <canvas id="shards-canvas"></canvas>
+  <div class="sponsors-header reveal">
+    <div class="section-tag" style="justify-content:center">PARTNERS</div>
+    <h2 class="section-title">Our <span>Sponsors</span></h2>
+    <p style="color:rgba(240,244,255,0.5);max-width:480px;margin:0 auto;line-height:1.7">Backed by the industry's most visionary companies empowering the next wave of builders.</p>
+  </div>
+
+  <div class="sponsors-tiers">
+    <div class="reveal">
+      <div class="tier-label platinum">▲ PLATINUM SPONSORS</div>
+      <div class="sponsors-row">
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🌐</div>
+          <div class="sponsor-name">TechNova</div>
+          <div class="sponsor-tag">CLOUD INFRASTRUCTURE</div>
+          <div class="sponsor-tier-badge" style="color:#e0e0e0">PLATINUM</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🧠</div>
+          <div class="sponsor-name">AIForge</div>
+          <div class="sponsor-tag">ARTIFICIAL INTELLIGENCE</div>
+          <div class="sponsor-tier-badge" style="color:#e0e0e0">PLATINUM</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">⚡</div>
+          <div class="sponsor-name">Voltex</div>
+          <div class="sponsor-tag">DEVELOPER TOOLS</div>
+          <div class="sponsor-tier-badge" style="color:#e0e0e0">PLATINUM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="tier-label gold-t">★ GOLD SPONSORS</div>
+      <div class="sponsors-row">
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🔷</div>
+          <div class="sponsor-name">Nebulon</div>
+          <div class="sponsor-tag">SAAS PLATFORM</div>
+          <div class="sponsor-tier-badge" style="color:#ffd700">GOLD</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🚀</div>
+          <div class="sponsor-name">LaunchPad</div>
+          <div class="sponsor-tag">STARTUP ACCELERATOR</div>
+          <div class="sponsor-tier-badge" style="color:#ffd700">GOLD</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🔐</div>
+          <div class="sponsor-name">CipherX</div>
+          <div class="sponsor-tag">CYBERSECURITY</div>
+          <div class="sponsor-tier-badge" style="color:#ffd700">GOLD</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">📱</div>
+          <div class="sponsor-name">PixelMind</div>
+          <div class="sponsor-tag">MOBILE TECH</div>
+          <div class="sponsor-tier-badge" style="color:#ffd700">GOLD</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="tier-label silver">◆ SILVER SPONSORS</div>
+      <div class="sponsors-row">
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">💡</div>
+          <div class="sponsor-name">IdeaHub</div>
+          <div class="sponsor-tag">PRODUCT DESIGN</div>
+          <div class="sponsor-tier-badge" style="color:#c0c0c0">SILVER</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🌿</div>
+          <div class="sponsor-name">GreenByte</div>
+          <div class="sponsor-tag">SUSTAINABILITY TECH</div>
+          <div class="sponsor-tier-badge" style="color:#c0c0c0">SILVER</div>
+        </div>
+        <div class="sponsor-card">
+          <div class="sponsor-logo-box">🎓</div>
+          <div class="sponsor-name">EduStack</div>
+          <div class="sponsor-tag">EDTECH</div>
+          <div class="sponsor-tier-badge" style="color:#c0c0c0">SILVER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-inner">
+    <div class="faq-header reveal">
+      <div class="section-tag" style="justify-content:center">FAQ</div>
+      <h2 class="section-title">Got <span>Questions?</span></h2>
+    </div>
+
+    <div id="faqList">
+      <div class="faq-item reveal">
+        <div class="faq-q">Who can participate in HACKSTREET 2K26? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Any student currently enrolled in a college or university can participate. We welcome all skill levels — from complete beginners to seasoned developers. Teams of 2–4 members are preferred, but solo hackers are welcome.</div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">Is there a registration fee? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Absolutely not! HACKSTREET 2K26 is completely free to participate in. We believe talent shouldn't be gated by fees. Register for free and bring your best ideas.</div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">What should I build? <span class="faq-icon">+</span></div>
+        <div class="faq-a">You'll choose from a set of problem statements across Frontend, AI/ML, Full Stack, and more. Creativity and execution are rewarded. Build something innovative that solves a real problem with stunning design.</div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">Can I work on a pre-existing project? <span class="faq-icon">+</span></div>
+        <div class="faq-a">No. All projects must be built from scratch during the 48-hour hacking window. Using open-source libraries and APIs is perfectly fine, but your core project must be original work created during the event.</div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">Is food and accommodation provided? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Yes! For in-person participants, meals, snacks, and beverages are provided throughout the 48 hours. Accommodation arrangements will be shared with registered participants closer to the event date.</div>
+      </div>
+      <div class="faq-item reveal">
+        <div class="faq-q">How will projects be judged? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Projects are judged on UI/UX Design (40%), Functionality (30%), Creativity (20%), and Completion (10%). A panel of industry experts will evaluate all shortlisted submissions live — your demo must work flawlessly.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="register-inner">
+    <div class="register-header reveal">
+      <div class="section-tag" style="justify-content:center">REGISTER</div>
+      <h2 class="section-title">Join the <span>Revolution</span></h2>
+      <p style="color:rgba(240,244,255,0.5);line-height:1.7">Secure your spot before seats run out. Takes less than 2 minutes.<br><span style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--electric)">Alternatively, submit your portfolio via Google Form below ↓</span></p>
+    </div>
+
+    <!-- Step indicators -->
+    <div class="step-indicators" id="stepIndicators">
+      <div class="step-dot-wrap">
+        <div class="step-dot">
+          <div class="step-circle active" id="sc1">1</div>
+          <div class="step-line" id="sl1"></div>
+        </div>
+        <div class="step-label">YOU</div>
+      </div>
+      <div class="step-dot-wrap">
+        <div class="step-dot">
+          <div class="step-line" id="sl1b"></div>
+          <div class="step-circle" id="sc2">2</div>
+          <div class="step-line" id="sl2"></div>
+        </div>
+        <div class="step-label">TEAM</div>
+      </div>
+      <div class="step-dot-wrap">
+        <div class="step-dot">
+          <div class="step-line" id="sl2b"></div>
+          <div class="step-circle" id="sc3">3</div>
+        </div>
+        <div class="step-label">HACK</div>
+      </div>
+    </div>
+
+    <!-- Panel 1 -->
+    <div class="form-panel active" id="panel1">
+      <div class="form-row">
+        <label class="form-label">FULL NAME *</label>
+        <input class="form-input" type="text" placeholder="Your full name" id="fname">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">EMAIL *</label>
+          <input class="form-input" type="email" placeholder="you@college.edu" id="email">
+        </div>
+        <div class="form-row">
+          <label class="form-label">PHONE *</label>
+          <input class="form-input" type="tel" placeholder="+91 XXXXX XXXXX" id="phone">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">COLLEGE / UNIVERSITY *</label>
+          <input class="form-input" type="text" placeholder="Institution name" id="college">
+        </div>
+        <div class="form-row">
+          <label class="form-label">YEAR OF STUDY *</label>
+          <select class="form-input form-select" id="year">
+            <option value="">Select year</option>
+            <option>1st Year</option><option>2nd Year</option>
+            <option>3rd Year</option><option>4th Year</option><option>Postgraduate</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-btns">
+        <button class="btn-next" onclick="nextStep(1)">NEXT →</button>
+      </div>
+    </div>
+
+    <!-- Panel 2 -->
+    <div class="form-panel" id="panel2">
+      <div class="form-row">
+        <label class="form-label">TEAM NAME *</label>
+        <input class="form-input" type="text" placeholder="Something legendary" id="tname">
+      </div>
+      <div class="form-row">
+        <label class="form-label">TEAM SIZE *</label>
+        <select class="form-input form-select" id="tsize">
+          <option value="">Select size</option>
+          <option>Solo (1)</option><option>Duo (2)</option>
+          <option>Trio (3)</option><option>Squad (4)</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">PROBLEM STATEMENT INTEREST</label>
+        <select class="form-input form-select" id="ps">
+          <option value="">Select preference</option>
+          <option>PS1 — AI-Powered Web App</option>
+          <option>PS2 — Fintech Innovation</option>
+          <option>PS3 — Hackathon Landing Page (Modern UI/UX)</option>
+          <option>PS4 — Developer Productivity Tool</option>
+          <option>PS5 — Open Innovation</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">PARTICIPATION MODE *</label>
+        <select class="form-input form-select" id="mode">
+          <option value="">Select mode</option>
+          <option>In-Person (Hyderabad)</option>
+          <option>Hybrid (Remote + Final In-Person)</option>
+        </select>
+      </div>
+      <div class="form-btns">
+        <button class="btn-prev" onclick="prevStep(2)">← BACK</button>
+        <button class="btn-next" onclick="nextStep(2)">NEXT →</button>
+      </div>
+    </div>
+
+    <!-- Panel 3 -->
+    <div class="form-panel" id="panel3">
+      <div class="form-row">
+        <label class="form-label">GITHUB PROFILE</label>
+        <input class="form-input" type="url" placeholder="https://github.com/username" id="github">
+      </div>
+      <div class="form-row">
+        <label class="form-label">PORTFOLIO / LINKEDIN</label>
+        <input class="form-input" type="url" placeholder="https://..." id="portfolio">
+      </div>
+      <div class="form-row">
+        <label class="form-label">TECH STACK</label>
+        <input class="form-input" type="text" placeholder="React, Node.js, Python, etc." id="tech">
+      </div>
+      <div class="form-row">
+        <label class="form-label">WHY HACKX?</label>
+        <input class="form-input" type="text" placeholder="In one sentence..." id="why">
+      </div>
+      <div class="form-btns">
+        <button class="btn-prev" onclick="prevStep(3)">← BACK</button>
+        <button class="btn-submit" onclick="submitForm()">SUBMIT APPLICATION ✓</button>
+      </div>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="confirm-panel" id="confirmPanel">
+      <div class="confirm-icon">✓</div>
+      <div class="confirm-title">YOU'RE IN!</div>
+      <div class="confirm-sub">
+        Your application has been received.<br>
+        Check your email for confirmation within 24 hours.<br><br>
+        <span style="color:var(--electric);font-family:'JetBrains Mono',monospace;font-size:13px;">
+          Get ready to build the future. 🚀
+        </span><br><br>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLSfXVeo7qS8Dww890Ovixmft2sw3ZcOujyi8DXjgFPbfMcXzFg/viewform?usp=publish-editor" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:transparent;border:1px solid var(--electric);color:var(--electric);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;text-decoration:none;margin-top:8px;transition:all 0.4s ease;" onmouseover="this.style.background='var(--electric)';this.style.color='var(--bg)'" onmouseout="this.style.background='transparent';this.style.color='var(--electric)'">
+          📋 ALSO SUBMIT PORTFOLIO FORM →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">HACKSTREET<span style="color:var(--neon-purple)">.</span></div>
+    <div class="footer-copy">© 2026 HACKSTREET. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#">Twitter</a>
+      <a href="#">Instagram</a>
+      <a href="#">Discord</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// CURSOR — smooth dot + trailing ring
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursorTrail');
+
+// Actual mouse position
+let mx = -200, my = -200;
+// Ring lerp position (starts off-screen)
+let rx = -200, ry = -200;
+let rafId;
+
+// Use pointermove for better performance
+document.addEventListener('pointermove', e => {
+  mx = e.clientX;
+  my = e.clientY;
+});
+
+// Hide when leaving window
+document.addEventListener('pointerleave', () => {
+  mx = -200; my = -200;
+});
+
+function cursorLoop() {
+  // Dot: centered on cursor (subtract half size = 4px)
+  cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+
+  // Ring: lerp toward mouse, centered (subtract half size = 18px)
+  rx += (mx - rx) * 0.18;
+  ry += (my - ry) * 0.18;
+  trail.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+
+  rafId = requestAnimationFrame(cursorLoop);
+}
+cursorLoop();
+
+// PARTICLES
+const pContainer = document.getElementById('particles');
+for (let i = 0; i < 40; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.cssText = `
+    left: ${Math.random()*100}%;
+    animation-duration: ${6 + Math.random()*10}s;
+    animation-delay: ${Math.random()*10}s;
+    opacity: ${0.2 + Math.random()*0.5};
+    width: ${1 + Math.random()*2}px;
+    height: ${1 + Math.random()*2}px;
+  `;
+  pContainer.appendChild(p);
+}
+
+// COUNT UP
+function countUp(el, target, prefix='') {
+  const dur = 2000; const step = 16;
+  let count = 0;
+  const inc = target / (dur / step);
+  const timer = setInterval(() => {
+    count = Math.min(count + inc, target);
+    const val = Math.floor(count);
+    el.textContent = prefix + (val >= 1000 ? (val/100000).toFixed(1)+'L' : val);
+    if (count >= target) { el.textContent = prefix + (target >= 1000 ? (target/100000).toFixed(1)+'L' : target); clearInterval(timer); }
+  }, step);
+}
+
+// SCROLL REVEAL — smooth staggered observer
+const statEls = document.querySelectorAll('.stat-num');
+let counted = false;
+
+// Observe .reveal elements with stagger delay based on DOM order within parent
+const revealEls = document.querySelectorAll('.reveal, .stagger-children');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    const siblings = el.parentElement ? [...el.parentElement.children].filter(c => c.classList.contains('reveal')) : [];
+    const idx = siblings.indexOf(el);
+    const delay = idx >= 0 ? idx * 70 : 0; // 70ms per sibling — smoother stagger
+    setTimeout(() => el.classList.add('visible'), delay);
+    observer.unobserve(el);
+  });
+}, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+revealEls.forEach(el => observer.observe(el));
+
+// Count up stats on hero visible
+const heroObs = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting && !counted) {
+    counted = true;
+    statEls.forEach((el, i) => {
+      setTimeout(() => {
+        const t = parseInt(el.dataset.target);
+        const p = el.dataset.prefix || '';
+        countUp(el, t, p);
+      }, i * 120);
+    });
+  }
+}, { threshold: 0.3 });
+heroObs.observe(document.getElementById('hero'));
+
+// PARALLAX — subtle depth on scroll
+const parallaxLayers = [
+  { el: document.querySelector('.orb1'), speed: 0.08 },
+  { el: document.querySelector('.orb2'), speed: -0.06 },
+  { el: document.querySelector('.orb3'), speed: 0.12 },
+  { el: document.querySelector('.grid-3d'), speed: 0.04 },
+];
+let lastScrollY = 0, rafPending = false;
+function onScroll() {
+  if (rafPending) return;
+  rafPending = true;
+  requestAnimationFrame(() => {
+    const sy = window.scrollY;
+    parallaxLayers.forEach(({ el, speed }) => {
+      if (el) el.style.transform = `translateY(${sy * speed}px)`;
+    });
+    lastScrollY = sy;
+    rafPending = false;
+  });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+
+// FAQ
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!wasOpen) item.classList.add('open');
+  });
+});
+
+// MULTI-STEP FORM
+let currentStep = 1;
+function updateSteps(step) {
+  for (let i = 1; i <= 3; i++) {
+    const circle = document.getElementById('sc' + i);
+    if (i < step) { circle.classList.remove('active'); circle.classList.add('done'); circle.textContent = '✓'; }
+    else if (i === step) { circle.classList.add('active'); circle.classList.remove('done'); circle.textContent = i; }
+    else { circle.classList.remove('active','done'); circle.textContent = i; }
+  }
+  // Lines
+  const lineIds = ['sl1','sl1b','sl2','sl2b'];
+  lineIds.forEach((id, idx) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('done', step > Math.floor(idx/2) + 1);
+  });
+}
+function nextStep(from) {
+  document.getElementById('panel' + from).classList.remove('active');
+  const next = from + 1;
+  document.getElementById('panel' + next).classList.add('active');
+  currentStep = next;
+  updateSteps(next);
+}
+function prevStep(from) {
+  document.getElementById('panel' + from).classList.remove('active');
+  const prev = from - 1;
+  document.getElementById('panel' + prev).classList.add('active');
+  currentStep = prev;
+  updateSteps(prev);
+}
+function submitForm() {
+  document.getElementById('panel3').classList.remove('active');
+  document.getElementById('stepIndicators').style.display = 'none';
+  document.getElementById('confirmPanel').classList.add('active');
+  // Mark all done
+  for (let i = 1; i <= 3; i++) {
+    const c = document.getElementById('sc' + i);
+    if (c) { c.classList.remove('active'); c.classList.add('done'); c.textContent = '✓'; }
+  }
+}
+
+// GLOBE ANIMATION
+(function() {
+  const canvas = document.getElementById('globe-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const SIZE = 520;
+  canvas.width = SIZE; canvas.height = SIZE;
+  const R = 200;
+  const cx = SIZE / 2, cy = SIZE / 2;
+  let angle = 0;
+
+  // Generate lat/lon dots
+  const dots = [];
+  for (let lat = -80; lat <= 80; lat += 12) {
+    const latR = (lat * Math.PI) / 180;
+    const ringR = Math.cos(latR) * R;
+    const count = Math.max(6, Math.floor(ringR * 0.28));
+    for (let i = 0; i < count; i++) {
+      const lon = (i / count) * Math.PI * 2;
+      dots.push({ lat: latR, lon });
+    }
+  }
+
+  // Generate arcs (meridians + parallels sparse)
+  const meridians = [];
+  for (let m = 0; m < 12; m++) {
+    const baseLon = (m / 12) * Math.PI * 2;
+    meridians.push(baseLon);
+  }
+  const parallels = [-60, -40, -20, 0, 20, 40, 60].map(d => d * Math.PI / 180);
+
+  function project(lat, lon, rot) {
+    const x3 = Math.cos(lat) * Math.sin(lon + rot);
+    const y3 = Math.sin(lat);
+    const z3 = Math.cos(lat) * Math.cos(lon + rot);
+    return { x: cx + x3 * R, y: cy - y3 * R, z: z3 };
+  }
+
+  function drawGlobe() {
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    const electric = '#00f5ff';
+    const purple = '#bf00ff';
+
+    // Outer glow ring
+    const grd = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.1);
+    grd.addColorStop(0, 'rgba(0,245,255,0.0)');
+    grd.addColorStop(0.8, 'rgba(0,245,255,0.04)');
+    grd.addColorStop(1, 'rgba(0,245,255,0.0)');
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Draw meridians
+    meridians.forEach(baseLon => {
+      ctx.beginPath();
+      let started = false;
+      for (let step = 0; step <= 60; step++) {
+        const lat = ((step / 60) * 180 - 90) * Math.PI / 180;
+        const p = project(lat, baseLon, angle);
+        const alpha = (p.z + 1) / 2;
+        if (alpha < 0.05) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = `rgba(0,245,255,${0.06})`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    });
+
+    // Draw parallels
+    parallels.forEach(lat => {
+      ctx.beginPath();
+      let started = false;
+      for (let step = 0; step <= 120; step++) {
+        const lon = (step / 120) * Math.PI * 2;
+        const p = project(lat, lon, angle);
+        const alpha = (p.z + 1) / 2;
+        if (alpha < 0.05) { started = false; continue; }
+        if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = `rgba(191,0,255,0.06)`;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+    });
+
+    // Draw dots
+    dots.forEach(d => {
+      const p = project(d.lat, d.lon, angle);
+      if (p.z < -0.1) return;
+      const alpha = Math.max(0, (p.z + 0.15) * 0.85);
+      const size = 1.2 + p.z * 1.0;
+      if (d.lat > 0) {
+        ctx.fillStyle = `rgba(0,245,255,${alpha})`;
+      } else {
+        ctx.fillStyle = `rgba(191,0,255,${alpha})`;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, size, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    angle += 0.003;
+    requestAnimationFrame(drawGlobe);
+  }
+  drawGlobe();
+})();
+
+// ── DNA HELIX CANVAS (Timeline BG) ──────────────────────────────
+(function() {
+  const canvas = document.getElementById('helix-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, t = 0;
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cols = Math.floor(W / 220) + 1;
+    for (let col = 0; col < cols; col++) {
+      const cx = (col + 0.5) * (W / cols);
+      const amp = 55, freq = 0.016, speed = t * 0.35;
+      const steps = Math.ceil(H / 8);
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const y = (i / steps) * H;
+        const x = cx + Math.sin(y * freq + speed) * amp;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(0,245,255,0.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const y = (i / steps) * H;
+        const x = cx + Math.sin(y * freq + speed + Math.PI) * amp;
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(191,0,255,0.2)'; ctx.lineWidth = 1.5; ctx.stroke();
+      const rungCount = Math.ceil(H / 26);
+      for (let r = 0; r < rungCount; r++) {
+        const y = (r / rungCount) * H + ((t * 2.5) % (H / rungCount));
+        const xA = cx + Math.sin(y * freq + speed) * amp;
+        const xB = cx + Math.sin(y * freq + speed + Math.PI) * amp;
+        const depth = (Math.sin(y * freq + speed) + 1) / 2;
+        ctx.beginPath(); ctx.moveTo(xA, y); ctx.lineTo(xB, y);
+        ctx.strokeStyle = `rgba(0,245,255,${0.07 + depth * 0.15})`; ctx.lineWidth = 1; ctx.stroke();
+        [[xA],[xB]].forEach(([px]) => {
+          ctx.beginPath(); ctx.arc(px, y, 2.2, 0, Math.PI*2);
+          ctx.fillStyle = depth > 0.5 ? 'rgba(0,245,255,0.65)' : 'rgba(191,0,255,0.55)';
+          ctx.fill();
+        });
+      }
+    }
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ── FLOATING 3D SHARDS CANVAS (Sponsors BG) ─────────────────────
+(function() {
+  const canvas = document.getElementById('shards-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  function resize() { W = canvas.width = canvas.offsetWidth; H = canvas.height = canvas.offsetHeight; }
+  resize();
+  new ResizeObserver(resize).observe(canvas);
+  const shards = Array.from({ length: 20 }, () => ({
+    x: Math.random() * 1400, y: Math.random() * 900,
+    size: 18 + Math.random() * 55,
+    rX: Math.random()*Math.PI*2, rY: Math.random()*Math.PI*2, rZ: Math.random()*Math.PI*2,
+    vX: (Math.random()-0.5)*0.28, vY: (Math.random()-0.5)*0.18,
+    vRX:(Math.random()-0.5)*0.009, vRY:(Math.random()-0.5)*0.011, vRZ:(Math.random()-0.5)*0.007,
+    color: Math.random()>0.5?[0,245,255]:[191,0,255],
+  }));
+  function rot([x,y,z],rX,rY,rZ){
+    let y1=y*Math.cos(rX)-z*Math.sin(rX), z1=y*Math.sin(rX)+z*Math.cos(rX);
+    let x2=x*Math.cos(rY)+z1*Math.sin(rY), z2=-x*Math.sin(rY)+z1*Math.cos(rY);
+    let x3=x2*Math.cos(rZ)-y1*Math.sin(rZ), y3=x2*Math.sin(rZ)+y1*Math.cos(rZ);
+    return [x3,y3,z2];
+  }
+  function drawShard(s) {
+    const hs = s.size/2;
+    const verts = [[0,-s.size,0],[hs,0,hs*0.3],[-hs,0,hs*0.3],[0,s.size*0.6,0],[hs,0,-hs*0.3],[-hs,0,-hs*0.3]];
+    const proj = verts.map(v => rot(v,s.rX,s.rY,s.rZ));
+    [[0,1,3],[0,2,3],[0,4,3],[0,5,3]].forEach(([a,b,c]) => {
+      const [pa,pb,pc] = [proj[a],proj[b],proj[c]];
+      const nz = Math.abs((pb[1]-pa[1])*(pc[2]-pa[2])-(pb[2]-pa[2])*(pc[1]-pa[1])) / (s.size*s.size+1);
+      const alpha = 0.03 + Math.min(nz, 0.1);
+      const [r,g,bv] = s.color;
+      ctx.beginPath();
+      ctx.moveTo(s.x+pa[0], s.y+pa[1]);
+      ctx.lineTo(s.x+pb[0], s.y+pb[1]);
+      ctx.lineTo(s.x+pc[0], s.y+pc[1]);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r},${g},${bv},${alpha})`;
+      ctx.strokeStyle = `rgba(${r},${g},${bv},0.28)`; ctx.lineWidth = 0.6;
+      ctx.fill(); ctx.stroke();
+    });
+  }
+  function anim() {
+    ctx.clearRect(0,0,W,H);
+    shards.forEach(s => {
+      s.rX+=s.vRX; s.rY+=s.vRY; s.rZ+=s.vRZ;
+      s.x+=s.vX; s.y+=s.vY;
+      if(s.x<-120) s.x=W+120; if(s.x>W+120) s.x=-120;
+      if(s.y<-120) s.y=H+120; if(s.y>H+120) s.y=-120;
+      drawShard(s);
+    });
+    requestAnimationFrame(anim);
+  }
+  anim();
+})();
+
+// ── 3D TILT on PRIZE CARDS ───────────────────────────────────────
+document.querySelectorAll('.prize-card').forEach(card => {
+  const shine = card.querySelector('.card-shine');
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const dx = (e.clientX - rect.left - rect.width/2)  / (rect.width/2);
+    const dy = (e.clientY - rect.top  - rect.height/2) / (rect.height/2);
+    const isGold = card.classList.contains('gold');
+    card.style.transform = `perspective(600px) rotateX(${dy*-10}deg) rotateY(${dx*10}deg) scale(${isGold?1.09:1.05})`;
+    card.style.boxShadow = `${-dx*18}px ${-dy*18}px 50px rgba(0,245,255,0.13)`;
+    if (shine) {
+      const px = ((e.clientX-rect.left)/rect.width)*100;
+      const py = ((e.clientY-rect.top)/rect.height)*100;
+      shine.style.background = `radial-gradient(circle at ${px}% ${py}%, rgba(255,255,255,0.09) 0%, transparent 55%)`;
+      shine.style.opacity = '1';
+    }
+  });
+  card.addEventListener('mouseleave', () => {
+    const isGold = card.classList.contains('gold');
+    card.style.transform = isGold ? 'scale(1.05)' : '';
+    card.style.boxShadow = '';
+    if (shine) shine.style.opacity = '0';
+  });
+});
+
+// ── SCROLL PROGRESS BAR ──────────────────────────────────────────
+const progressBar = document.getElementById('scroll-progress');
+function updateProgress() {
+  const scrolled = window.scrollY;
+  const total = document.documentElement.scrollHeight - window.innerHeight;
+  if (progressBar) progressBar.style.width = (scrolled / total * 100) + '%';
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+
+// ── CHAR-BY-CHAR HERO TITLE REVEAL ───────────────────────────────
+(function() {
+  const el = document.getElementById('hero-line1');
+  if (!el) return;
+  const text = el.textContent;
+  el.textContent = '';
+  el.style.perspective = '600px';
+  [...text].forEach((ch, i) => {
+    const span = document.createElement('span');
+    span.className = 'char';
+    span.textContent = ch === ' ' ? '\u00A0' : ch;
+    span.style.animationDelay = (0.05 + i * 0.06) + 's';
+    el.appendChild(span);
+  });
+})();
+
+// ── CODE FRAGMENTS (floating code snippets in hero) ───────────────
+(function() {
+  const container = document.getElementById('code-fragments');
+  if (!container) return;
+  const snippets = [
+    'const hack = () => future();',
+    'import { AI } from "hackstreet";',
+    'git commit -m "🚀 ship it"',
+    'npm run build:future',
+    'const [win, setWin] = useState(true);',
+    'async function buildTheFuture() {}',
+    'border: 1px solid #00f5ff;',
+    'transform: translateZ(999px);',
+    'model.predict(yourIdea);',
+    '> hackstreet 2K26 --start',
+    'fetch("/api/prizes").then(🏆)',
+    '@keyframes win { to { glory: max } }',
+    'while(!done) { hack(); }',
+    'sudo make me a winner',
+  ];
+  snippets.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'code-fragment';
+    el.textContent = s;
+    el.style.cssText = `
+      left: ${5 + Math.random() * 90}%;
+      animation-duration: ${12 + Math.random() * 14}s;
+      animation-delay: ${Math.random() * 20}s;
+      font-size: ${10 + Math.random() * 3}px;
+      color: rgba(${Math.random() > 0.5 ? '0,245,255' : '191,0,255'}, ${0.08 + Math.random() * 0.1});
+    `;
+    container.appendChild(el);
+  });
+})();
+
+// ── CURSOR SPARK TRAILS ───────────────────────────────────────────
+(function() {
+  const colors = ['#00f5ff', '#bf00ff', '#d4ff00'];
+  let lastSparkTime = 0;
+  document.addEventListener('pointermove', e => {
+    const now = Date.now();
+    if (now - lastSparkTime < 40) return; // throttle to ~25/sec
+    lastSparkTime = now;
+    const spark = document.createElement('div');
+    spark.className = 'cursor-spark';
+    const size = 4 + Math.random() * 8;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    spark.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${e.clientX - size/2}px;
+      top:  ${e.clientY - size/2}px;
+      background: ${color};
+      box-shadow: 0 0 ${size*2}px ${color};
+    `;
+    document.body.appendChild(spark);
+    setTimeout(() => spark.remove(), 600);
+  });
+})();
+
+// ── MAGNETIC BUTTONS ──────────────────────────────────────────────
+document.querySelectorAll('.btn-primary, .btn-secondary, .nav-cta').forEach(btn => {
+  btn.addEventListener('mousemove', e => {
+    const r = btn.getBoundingClientRect();
+    const dx = (e.clientX - r.left - r.width  / 2) / (r.width  / 2);
+    const dy = (e.clientY - r.top  - r.height / 2) / (r.height / 2);
+    btn.style.transform = `translate(${dx * 8}px, ${dy * 5}px)`;
+  });
+  btn.addEventListener('mouseleave', () => {
+    btn.style.transform = '';
+  });
+});
+
+// ── RIPPLE EFFECT on buttons ──────────────────────────────────────
+document.querySelectorAll('.ripple-wrap').forEach(btn => {
+  btn.addEventListener('click', e => {
+    const r = btn.getBoundingClientRect();
+    const size = Math.max(r.width, r.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${e.clientX - r.left - size/2}px;
+      top:  ${e.clientY - r.top  - size/2}px;
+    `;
+    btn.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+  });
+});
+
+// ── CARD MOUSE-FOLLOW GLOW (track + prize cards) ─────────────────
+document.querySelectorAll('.track-card, .prize-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width  * 100).toFixed(1) + '%';
+    const y = ((e.clientY - r.top)  / r.height * 100).toFixed(1) + '%';
+    card.style.setProperty('--mouse-x', x);
+    card.style.setProperty('--mouse-y', y);
+  });
+});
+
+// ── COUNTDOWN WITH FLIP ANIMATION ────────────────────────────────
+(function() {
+  const target = new Date('2026-05-10T10:00:00+05:30').getTime();
+  const ids = ['cd-d','cd-h','cd-m','cd-s'];
+  const prev = [null,null,null,null];
+  function pad(n) { return String(n).padStart(2,'0'); }
+  function tick() {
+    const diff = Math.max(0, target - Date.now());
+    const vals = [
+      Math.floor(diff / 86400000),
+      Math.floor((diff % 86400000) / 3600000),
+      Math.floor((diff % 3600000)  / 60000),
+      Math.floor((diff % 60000)    / 1000),
+    ];
+    vals.forEach((v, i) => {
+      const el = document.getElementById(ids[i]);
+      if (!el) return;
+      const s = pad(v);
+      if (s !== prev[i]) {
+        el.textContent = s;
+        el.classList.remove('flip');
+        void el.offsetWidth; // reflow to restart animation
+        el.classList.add('flip');
+        prev[i] = s;
+      }
+    });
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+
+// ── ACTIVE NAV HIGHLIGHT on scroll ───────────────────────────────
+
+// ── CRITERIA BARS ANIMATE ON SCROLL ──────────────────────────────
+(function() {
+  const bars = [
+    { id: 'bar1', pct: 0.40 },
+    { id: 'bar2', pct: 0.30 },
+    { id: 'bar3', pct: 0.20 },
+    { id: 'bar4', pct: 0.10 },
+  ];
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const bar = e.target;
+      const pct = parseFloat(bar.dataset.pct);
+      setTimeout(() => { bar.style.transform = `scaleX(${pct})`; }, 200);
+      barObs.unobserve(bar);
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(({ id, pct }) => {
+    const el = document.getElementById(id);
+    if (el) { el.dataset.pct = pct; barObs.observe(el); }
+  });
+})();
+(function() {
+  const bars = [
+    { id: 'bar1', pct: 0.40 },
+    { id: 'bar2', pct: 0.30 },
+    { id: 'bar3', pct: 0.20 },
+    { id: 'bar4', pct: 0.10 },
+  ];
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const bar = e.target;
+      const pct = parseFloat(bar.dataset.pct);
+      setTimeout(() => { bar.style.transform = `scaleX(${pct})`; }, 200);
+      barObs.unobserve(bar);
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(({ id, pct }) => {
+    const el = document.getElementById(id);
+    if (el) { el.dataset.pct = pct; barObs.observe(el); }
+  });
+})();
+
+window.addEventListener('scroll', () => {
+  const sections = document.querySelectorAll('section[id]');
+  sections.forEach(sec => {
+    const top = sec.getBoundingClientRect().top;
+    if (top < 120 && top > -sec.offsetHeight + 120) {
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + sec.id ? 'var(--electric)' : '';
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
